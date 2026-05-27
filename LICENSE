@@ -1,0 +1,76 @@
+PY32H859-Drivers — LICENSE NOTICE
+=================================
+
+This repository is a redistribution of vendor-supplied embedded firmware
+components together with a small amount of original tooling. Different
+parts of the repository are released under different licenses. All upstream
+license texts and per-file copyright headers are preserved in-tree.
+
+Before redistributing or modifying any portion of this repository, consult
+the license that applies to that specific component.
+
+
+COMPONENT LICENSE SUMMARY
+-------------------------
+
+Drivers/CMSIS/
+    Copyright (c) Arm Limited (and contributors).
+    Apache License, Version 2.0.
+    Full license text: Drivers/CMSIS/LICENSE
+
+Drivers/PY32H859_HAL_Driver/
+    Copyright (c) 2023 Puya Semiconductor Co.
+    BSD 3-Clause License (see each source file's header).
+    Reference: https://opensource.org/licenses/BSD-3-Clause
+
+Drivers/BSP/
+    Copyright (c) 2023 Puya Semiconductor Co.
+    Portions Copyright (c) 2016 STMicroelectronics.
+    BSD 3-Clause License (see each source file's header).
+
+Tools/gen_header.py
+Drivers/CMSIS/Device/PUYA/PY32H859/Include/py32h859xI.h (generated output)
+    Copyright (c) 2026 Clemmie Wilkins and the PY32H859-Drivers contributors.
+    BSD 3-Clause License (full text below).
+
+Doc/PCD100 寄存器列表260519_zgl.xlsx
+    Vendor-supplied register reference (Puya Semiconductor).
+    Redistributed here for documentation purposes; original rights belong
+    to the vendor.
+
+
+BSD 3-CLAUSE LICENSE
+--------------------
+(Applies to Tools/gen_header.py and the generated CMSIS device header
+listed above. The HAL and BSP source files cite this same license via
+their per-file headers; the verbatim text below also serves as the
+license text for those notices.)
+
+Copyright (c) 2026, Clemmie Wilkins and the PY32H859-Drivers contributors.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from this
+   software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
