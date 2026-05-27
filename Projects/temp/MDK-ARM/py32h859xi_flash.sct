@@ -1,0 +1,272 @@
+#! armclang -E --target=arm-arm-none-eabi -mcpu=cortex-m85 -xc
+; command above MUST be in first line (no comment above!)
+
+;Note: Add '-mcmse' to first line if your software model is "Secure Mode".
+;      #! armclang -E --target=arm-arm-none-eabi -mcpu=cortex-m85 -xc -mcmse
+
+
+/*
+;-------- <<< Use Configuration Wizard in Context Menu >>> -------------------
+*/
+
+/*-------Define the size of ITCM and DTCM RAM for CPU------------------------*/
+#define __CPU_ITCM_BASE              0x00000000
+#define __CPU_ITCM_SIZE              0x00010000   // 64KB
+#define __CPU_DTCM_BASE              0x20000000
+#define __CPU_DTCM_SIZE              0x00010000   // 64KB
+
+/*--------------------- Flash Configuration ----------------------------------
+; <h> Flash Configuration
+;   <o0> Flash Base Address <0x0-0xFFFFFFFF:8>
+;   <o1> Flash Size (in Bytes) <0x0-0xFFFFFFFF:8>
+; </h>
+ *----------------------------------------------------------------------------*/
+#define __ROM_BASE      0x04000000
+#define __ROM_SIZE      0x000F0000
+
+/*--------------------- SRAM Configuration ----------------------------------
+; <h> SRAM Configuration
+;   <e0> Enable SRAM
+;     <i> Note: Enabling this option will configure SRAM for use.
+;     <o1> SRAM Base Address <0x21000000-0x2109FFFF:8>
+;     <o2> SRAM Size (in Bytes) <0x0-0xA0000:8>
+;   </e>
+;
+;   <e4> Enable SRAM5
+;     <i>Note: Enabling this option will configure SRAM5 for use.
+;     <o5> SRAM5 Base Address <0x30000000-0x30007FFF:8>
+;     <o6> SRAM5 Size (in Bytes) <0x0-0x8000:8>
+;   </e>
+; </h>
+ *----------------------------------------------------------------------------*/
+#define __SRAM_ENABLED     1
+#define __SRAM_BASE        0x21000000
+#define __SRAM_SIZE        0x000A0000   // __SRAM_SIZE,640KB
+
+#define __SRAM5_ENABLED     1
+#define __SRAM5_BASE        0x30000000
+#define __SRAM5_SIZE        0x00008000   // __SRAM5_SIZE,32KB
+
+/*--------------------- PSRAM Configuration ----------------------------------
+; <h> PSRAM Configuration
+;   <e0> Enable PSRAM1
+;     <i> Note: Enabling this option will configure PSRAM1 for use.
+;     <o1> PSRAM1 Base Address <0x60000000-0x607FFFFF:8>
+;     <o2> PSRAM1 Size (in Bytes) <0x0-0xFFFFFFFF:8>
+;   </e>
+;
+;   <e4> Enable PSRAM2
+;     <i> Note: Enabling this option will configure PSRAM2 for use.
+;     <o5> PSRAM2 Base Address <0x64000000-0x647FFFFF:8>
+;     <o6> PSRAM2 Size (in Bytes) <0x0-0xFFFFFFFF:8>
+;   </e>
+; </h>
+ *----------------------------------------------------------------------------*/
+#define __PSRAM1_ENABLED     0
+#define __PSRAM1_BASE        0x60000000
+#define __PSRAM1_SIZE        0x00800000   // __PSRAM1_SIZE,8192KB
+
+#define __PSRAM2_ENABLED     0
+#define __PSRAM2_BASE        0x64000000
+#define __PSRAM2_SIZE        0x00800000   // __PSRAM2_SIZE,8192KB
+
+/*--------------------- Stack / Heap Configuration ---------------------------
+; <h> Stack / Heap Configuration
+;   <o0> Stack Size (in Bytes) <0x0-0xFFFFFFFF:8>
+;   <o1> Heap Size (in Bytes) <0x0-0xFFFFFFFF:8>
+;   <o2> Stack Top Location
+;      <0=> DTCM
+;      <1=> SRAM(Default)
+;      <5=> SRAM5
+;   <i> Note: The default stack location is in the chip's DTCM. DMA accessed data should not be placed here. 
+;   <i> It should be placed in a separate section such as dma_data, or you can choose to place the stack in other locations.
+; </h>
+ *----------------------------------------------------------------------------*/
+#define __STACK_SIZE    0x00001000
+#define __HEAP_SIZE     0x00001000
+#define __STACK_TOP_LOCATION 1
+
+#if __STACK_TOP_LOCATION == 0
+    #define __STACK_TOP    (__CPU_DTCM_BASE + __CPU_DTCM_SIZE)  /* Default: starts at end of DTCM */
+#elif __STACK_TOP_LOCATION == 1
+    #define __STACK_TOP    (__SRAM_BASE + __SRAM_SIZE - __STACKSEAL_SIZE)  /* Default: starts at end of SRAM */
+#elif __STACK_TOP_LOCATION == 5
+    #define __STACK_TOP    (__SRAM5_BASE + __SRAM5_SIZE - __STACKSEAL_SIZE)          /* starts at end of SRAM5 */
+#else
+    #error "Invalid STACK_TOP_LOCATION!"
+#endif
+ 
+#define __HEAP_BASE        (AlignExpr((__STACK_TOP - __STACK_SIZE - __HEAP_SIZE), 8))
+
+/*--------------------- CMSE Veneer Configuration ---------------------------
+; <h> CMSE Veneer Configuration
+;   <o0> CMSE VeneerBase Address     <0x0-0xFFFFFFFF:8>
+;     <i> 0xFFFFFFFF: Place Veneers at the end of Flash (default)
+;   <o1> CMSE Veneer Size (in Bytes) <0x0-0xFFFFFFFF:32>
+; </h>
+ *----------------------------------------------------------------------------*/
+#define __CMSEVENEER_BASE    0xFFFFFFFF
+#define __CMSEVENEER_SIZE    0x00000400
+
+/*--------------------- Code Execution Region Configuration ------------------
+; <h> Code Execution Region Configuration
+;   <o> Code Execution Region
+;      <0=> Flash (Default)
+;      <1=> SRAM
+;      <5=> SRAM5
+;      <6=> ITCM
+;      <7=> DTCM
+;      <8=> Custom Address
+ *----------------------------------------------------------------------------*/
+#define __CODE_EXEC_REGION  0
+
+#if __CODE_EXEC_REGION == 0
+    #define __RO_BASE    __ROM_BASE
+    #define __RO_SIZE    __ROM_SIZE
+#elif __CODE_EXEC_REGION == 1
+    #define __RO_BASE    __SRAM_BASE
+    #define __RO_SIZE    __SRAM_SIZE
+#elif __CODE_EXEC_REGION == 5
+    #define __RO_BASE    __SRAM5_BASE
+    #define __RO_SIZE    __SRAM5_SIZE
+#elif __CODE_EXEC_REGION == 6
+    #define __RO_BASE    __CPU_ITCM_BASE
+    #define __RO_SIZE    __CPU_ITCM_SIZE
+#elif __CODE_EXEC_REGION == 7
+    #define __RO_BASE    __CPU_DTCM_BASE
+    #define __RO_SIZE    __CPU_DTCM_SIZE
+#elif __CODE_EXEC_REGION == 8
+    /*--------------------- Custom Address Configuration ---------------------
+    ; <h> Custom Address Configuration
+    ; <i> Note1: Only edit these settings if "Code Execution Region" is set to "Custom Address (6)"
+    ; <i> Note2: In dual-core MCUs, you need to consider that the ROM ranges used by different cores cannot be the same!
+    ;   <o0> Custom Base Address <0x0-0xFFFFFFFF:8>
+    ;   <i> Note 1: Only edit these settings if "Code Execution Region" is set to "Custom Address (6)"
+    ;   <i> Note 2: In dual-core MCUs, you need to consider that the ROM ranges used by different cores cannot be the same!
+    ;   <o1> Custom Size (in Bytes) <0x0-0xFFFFFFFF:8>
+    ;   <i> Note 1: Only edit these settings if "Code Execution Region" is set to "Custom Address (6)"
+    ;   <i> Note 2: In dual-core MCUs, you need to consider that the ROM ranges used by different cores cannot be the same!
+    ; </h>
+     *------------------------------------------------------------------------*/
+    #define __CUSTOM_BASE  0x04000000 // Default custom base address
+    #define __CUSTOM_SIZE  0x000F0000 // Default custom size
+    #define __RO_BASE      __CUSTOM_BASE
+    #define __RO_SIZE      __CUSTOM_SIZE
+#endif
+
+/*
+;------------- <<< end of configuration section >>> ---------------------------
+*/
+
+
+/* ----------------------------------------------------------------------------
+  Stack seal size definition
+ *----------------------------------------------------------------------------*/
+#if defined (__ARM_FEATURE_CMSE) && (__ARM_FEATURE_CMSE == 3U)
+#define __STACKSEAL_SIZE   ( 8 )
+#else
+#define __STACKSEAL_SIZE   ( 0 )
+#endif
+
+
+/*----------------------------------------------------------------------------
+  Region base & size definition
+ *----------------------------------------------------------------------------*/
+#if defined (__ARM_FEATURE_CMSE) && (__ARM_FEATURE_CMSE == 3U)
+#if defined (__CMSEVENEER_BASE) && (__CMSEVENEER_BASE == 0xFFFFFFFF)
+#define __CV_BASE          ( __ROM_BASE + __ROM_SIZE - __CMSEVENEER_SIZE )
+#else
+#define __CV_BASE          ( __CMSEVENEER_BASE )
+#endif
+#define __CV_SIZE          ( __CMSEVENEER_SIZE )
+#else
+#define __CV_SIZE          ( 0 )
+#endif
+
+/*----------------------------------------------------------------------------
+  Scatter Region definition
+ *----------------------------------------------------------------------------*/
+LR_ROM __RO_BASE __RO_SIZE  {                       ; load region size_region
+  ER_ROM __RO_BASE __RO_SIZE  {                     ; load address = execution address
+   *.o (RESET, +First)
+   *(InRoot$$Sections)
+   .ANY (+RO)
+   .ANY (+XO)
+#if __CODE_EXEC_REGION == 6
+    .ANY (itcm.instruction)
+    .ANY (itcm.ramfunc)
+#endif
+  }
+
+#if __CODE_EXEC_REGION != 6
+  RW_RAM_CPU_ITCM __CPU_ITCM_BASE __CPU_ITCM_SIZE {
+    .ANY (itcm.instruction)
+    .ANY (itcm.ramfunc)
+    .ANY (+RW +ZI)
+  }
+#endif
+
+#if __STACK_TOP_LOCATION == 0
+  RW_RAM_CPU_DTCM __CPU_DTCM_BASE __CPU_DTCM_SIZE - __STACK_SIZE - __HEAP_SIZE {
+#else
+  RW_RAM_CPU_DTCM __CPU_DTCM_BASE __CPU_DTCM_SIZE {
+#endif
+    .ANY (dtcm.data)
+    .ANY (dtcm.bss)
+    .ANY (+RW +ZI)
+  }
+
+#if __SRAM_ENABLED
+#if __STACK_TOP_LOCATION == 1
+  RW_RAM_SRAM __SRAM_BASE __SRAM_SIZE - __STACK_SIZE - __HEAP_SIZE {
+#else
+  RW_RAM_SRAM __SRAM_BASE __SRAM_SIZE {
+#endif
+    .ANY (sram.share_data)
+    .ANY (+RW +ZI)
+  }
+#endif
+
+#if __SRAM5_ENABLED
+#if __STACK_TOP_LOCATION == 5
+  RW_RAM_SRAM5 __SRAM5_BASE __SRAM5_SIZE - __STACK_SIZE - __HEAP_SIZE {
+#else
+  RW_RAM_SRAM5 __SRAM5_BASE __SRAM5_SIZE {
+#endif
+    .ANY (sram5.share_data)
+    .ANY (+RW +ZI)
+  }
+#endif
+
+#if __PSRAM1_ENABLED
+  RW_PSRAM1 __PSRAM1_BASE UNINIT __PSRAM1_SIZE {
+    *(.psram1)                         
+  }
+#endif
+#if __PSRAM2_ENABLED
+  RW_PSRAM2 __PSRAM2_BASE UNINIT __PSRAM2_SIZE {
+    *(.psram2)                         
+  }
+#endif
+  
+#if __HEAP_SIZE > 0
+  ARM_LIB_HEAP  __HEAP_BASE EMPTY  __HEAP_SIZE  {   ; Reserve empty region for heap
+  }
+#endif
+
+  ARM_LIB_STACK __STACK_TOP EMPTY -__STACK_SIZE {   ; Reserve empty region for stack
+  }
+
+;#if defined (__ARM_FEATURE_CMSE) && (__ARM_FEATURE_CMSE == 3U)
+;  STACKSEAL +0 EMPTY __STACKSEAL_SIZE {             ; Reserve empty region for stack seal immediately after stack
+;  }
+;#endif
+}
+
+#if defined (__ARM_FEATURE_CMSE) && (__ARM_FEATURE_CMSE == 3U)
+LR_CMSE_VENEER __CV_BASE ALIGN 32 __CV_SIZE  {      ; own load/execution region for CMSE Veneers
+  ER_CMSE_VENEER __CV_BASE __CV_SIZE  {
+   *(Veneer$$CMSE)
+  }
+}
+#endif
